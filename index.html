@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Compras Semanal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4ade80;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .category {
+            margin-bottom: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .category:hover {
+            transform: translateY(-2px);
+        }
+
+        .category-header {
+            padding: 15px 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .proteinas { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .carboidratos { background: linear-gradient(135deg, #fad0c4 0%, #ff9a9e 100%); }
+        .lacteos { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+        .frutas { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        .verduras { background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%); }
+        .oleaginosas { background: linear-gradient(135deg, #eecda3 0%, #ef629f 100%); }
+        .outros { background: linear-gradient(135deg, #96deda 0%, #50c9c3 100%); }
+
+        .category-items {
+            background: white;
+            padding: 20px;
+        }
+
+        .item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .item:hover {
+            background: #f8f9fa;
+        }
+
+        .item.checked {
+            opacity: 0.6;
+            background: #f0f0f0;
+        }
+
+        .item.checked .item-name {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            font-size: 1.05em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-details {
+            font-size: 0.9em;
+            color: #666;
+            line-height: 1.5;
+            margin-top: 5px;
+        }
+
+        .item-details div {
+            margin-bottom: 3px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .category-header {
+                font-size: 1.1em;
+            }
+
+            .item {
+                padding: 10px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .progress-bar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Lista de Compras Semanal</h1>
+            <p>Revisada & Completa • Organizada por Categorias</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number" id="totalItems">0</div>
+                    <div class="stat-label">Total de Itens</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="checkedItems">0</div>
+                    <div class="stat-label">Comprados</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="remainingItems">0</div>
+                    <div class="stat-label">Faltam</div>
+                </div>
+            </div>
+
+            <!-- PROTEÍNAS -->
+            <div class="category">
+                <div class="category-header proteinas">
+                    🥚 PROTEÍNAS
+                </div>
+                <div class="category-items">
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Peito de frango</div>
+                            <div class="item-details">
+                                <div>• Usado no almoço, janta e lanches</div>
+                                <div>• <strong>2,5 kg</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Frango desfiado</div>
+                            <div class="item-details">
+                                <div>• Para rap10 e lanches</div>
+                                <div>• <strong>500 g</strong> (ou parte do frango acima separada)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Patinho moído</div>
+                            <div class="item-details">
+                                <div>• Almoço/janta alguns dias</div>
+                                <div>• <strong>0,5–0,6 kg</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Tilápia</div>
+                            <div class="item-details">
+                                <div>• <strong>1–1,1 kg</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Sobrecoxa assada</div>
+                            <div class="item-details">
+                                <div>• Pelo menos 1 refeição</div>
+                                <div>• <strong>250–500 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Atum</div>
+                            <div class="item-details">
+                                <div>• Para lanche opção 3</div>
+                                <div>• <strong>2–3 latas</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Ovos</div>
+                            <div class="item-details">
+                                <div>• Café da manhã + substituições + lanches</div>
+                                <div>• <strong>48 unidades</strong> (4 cartelas)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARBOIDRATOS -->
+            <div class="category">
+                <div class="category-header carboidratos">
+                    🍚 CARBOIDRATOS / BASES
+                </div>
+                <div class="category-items">
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Batata doce</div>
+                            <div class="item-details">
+                                <div>• <strong>1 kg</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Batata inglesa</div>
+                            <div class="item-details">
+                                <div>• <strong>1,5 kg</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Arroz branco</div>
+                            <div class="item-details">
+                                <div>• <strong>500 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Macarrão</div>
+                            <div class="item-details">
+                                <div>• <strong>250 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Tapioca</div>
+                            <div class="item-details">
+                                <div>• <strong>400–500 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Aveia em flocos</div>
+                            <div class="item-details">
+                                <div>• <strong>400 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Farelo de aveia (Lucas – pré treino)</div>
+                            <div class="item-details">
+                                <div>• <strong>150–200 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Pão de forma integral</div>
+                            <div class="item-details">
+                                <div>• <strong>1 pacote</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Rap10</div>
+                            <div class="item-details">
+                                <div>• <strong>1 pacote</strong> (10 unidades)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LÁCTEOS -->
+            <div class="category">
+                <div class="category-header lacteos">
+                    🧀 LÁCTEOS
+                </div>
+                <div class="category-items">
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Creme de ricota light</div>
+                            <div class="item-details">
+                                <div>• <strong>2 potes</strong> (200 g cada)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Requeijão light</div>
+                            <div class="item-details">
+                                <div>• <strong>1 pote</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Iogurte integral</div>
+                            <div class="item-details">
+                                <div>• <strong>1,2–1,5 L</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Mussarela</div>
+                            <div class="item-details">
+                                <div>• <strong>200 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FRUTAS -->
+            <div class="category">
+                <div class="category-header frutas">
+                    🥑 FRUTAS
+                </div>
+                <div class="category-items">
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Bananas</div>
+                            <div class="item-details">
+                                <div>• <strong>1,5–2 kg</strong> (10–14 unidades)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Uva</div>
+                            <div class="item-details">
+                                <div>• <strong>1 kg</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Ameixa</div>
+                            <div class="item-details">
+                                <div>• <strong>500–600 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Pêssego</div>
+                            <div class="item-details">
+                                <div>• <strong>500–600 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Maçã verde</div>
+                            <div class="item-details">
+                                <div>• <strong>4 unidades</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Melão ou melancia</div>
+                            <div class="item-details">
+                                <div>• <strong>1 unidade média</strong> ou metade já cortada</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Manga</div>
+                            <div class="item-details">
+                                <div>• <strong>1 kg</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VERDURAS E LEGUMES -->
+            <div class="category">
+                <div class="category-header verduras">
+                    🥦 VERDURAS E LEGUMES
+                </div>
+                <div class="category-items">
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Alface</div>
+                            <div class="item-details">
+                                <div>• <strong>3 pés</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Rúcula</div>
+                            <div class="item-details">
+                                <div>• <strong>2 maços</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Espinafre</div>
+                            <div class="item-details">
+                                <div>• <strong>1 maço</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Pepino</div>
+                            <div class="item-details">
+                                <div>• <strong>2 unidades grandes</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Repolho</div>
+                            <div class="item-details">
+                                <div>• <strong>1 cabeça</strong> pequena/média</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Tomate</div>
+                            <div class="item-details">
+                                <div>• <strong>1,5 kg</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Cenoura</div>
+                            <div class="item-details">
+                                <div>• <strong>1 kg</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Abobrinha</div>
+                            <div class="item-details">
+                                <div>• <strong>800 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Abóbora</div>
+                            <div class="item-details">
+                                <div>• <strong>600 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Beterraba</div>
+                            <div class="item-details">
+                                <div>• <strong>800 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Brócolis</div>
+                            <div class="item-details">
+                                <div>• <strong>800 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Manjericão</div>
+                            <div class="item-details">
+                                <div>• <strong>1 maço</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OLEAGINOSAS E SEMENTES -->
+            <div class="category">
+                <div class="category-header oleaginosas">
+                    🌰 OLEAGINOSAS E SEMENTES
+                </div>
+                <div class="category-items">
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Chia</div>
+                            <div class="item-details">
+                                <div>• <strong>100 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Castanha-do-pará</div>
+                            <div class="item-details">
+                                <div>• <strong>80–100 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Nozes</div>
+                            <div class="item-details">
+                                <div>• <strong>80–100 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Sementes de girassol</div>
+                            <div class="item-details">
+                                <div>• <strong>100 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OUTROS ESSENCIAIS -->
+            <div class="category">
+                <div class="category-header outros">
+                    🧂 OUTROS ESSENCIAIS
+                </div>
+                <div class="category-items">
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Psillium</div>
+                            <div class="item-details">
+                                <div>• 4 g várias vezes</div>
+                                <div>• <strong>100 g</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Geleia de frutas vermelhas</div>
+                            <div class="item-details">
+                                <div>• <strong>1 pote pequeno</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Azeite</div>
+                            <div class="item-details">
+                                <div>• <strong>1 frasco de 250 ml</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Molho de tomate</div>
+                            <div class="item-details">
+                                <div>• <strong>1 vidro</strong> (300–350 g)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Orégano</div>
+                            <div class="item-details">
+                                <div>• <strong>1 potinho</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Whey protein</div>
+                            <div class="item-details">
+                                <div>• <strong>1 pote</strong> (900 g)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item" onclick="toggleItem(this)">
+                        <input type="checkbox">
+                        <div class="item-content">
+                            <div class="item-name">Canela em pó</div>
+                            <div class="item-details">
+                                <div>• Usada nos lanches opção 2</div>
+                                <div>• <strong>1 potinho</strong> (30–50 g)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <p>✨ Lista de Compras Semanal • Revisada & Completa</p>
+            <p style="margin-top: 10px; font-size: 0.85em;">Marque os itens conforme for comprando</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleItem(element) {
+            // Previne que cliques no checkbox disparem duas vezes
+            if (event.target.type === 'checkbox') {
+                if (event.target.checked) {
+                    element.classList.add('checked');
+                } else {
+                    element.classList.remove('checked');
+                }
+            } else {
+                const checkbox = element.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+                
+                if (checkbox.checked) {
+                    element.classList.add('checked');
+                } else {
+                    element.classList.remove('checked');
+                }
+            }
+            
+            updateStats();
+        }
+
+        function updateStats() {
+            const allItems = document.querySelectorAll('.item');
+            const checkedItems = document.querySelectorAll('.item.checked');
+            
+            const total = allItems.length;
+            const checked = checkedItems.length;
+            const remaining = total - checked;
+            const progress = (checked / total) * 100;
+
+            document.getElementById('totalItems').textContent = total;
+            document.getElementById('checkedItems').textContent = checked;
+            document.getElementById('remainingItems').textContent = remaining;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Initialize stats on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+        });
+    </script>
+</body>
+</html>
